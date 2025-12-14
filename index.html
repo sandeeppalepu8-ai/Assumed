@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ASSUMED</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #fdfdfd;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #111;
+    }
+
+    #container {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #text {
+      font-size: 1.4rem;
+      line-height: 1.6;
+      max-width: 640px;
+      transition: opacity 0.6s ease;
+    }
+
+    .hidden {
+      opacity: 0;
+    }
+
+    .buttons {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    button {
+      background: none;
+      border: 1px solid #999;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #000;
+    }
+
+    .small {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<div id="container">
+  <div id="text">This page is active.</div>
+</div>
+
+<script>
+  const text = document.getElementById("text");
+  const container = document.getElementById("container");
+
+  let moved = false;
+  let startTime = Date.now();
+  let lastMove = Date.now();
+  let clicks = 0;
+  let stage = 0;
+
+  function setText(content) {
+    text.classList.add("hidden");
+    setTimeout(() => {
+      text.innerHTML = content;
+      text.classList.remove("hidden");
+    }, 400);
+  }
+
+  // Scene 1 – First movement
+  document.addEventListener("mousemove", (e) => {
+    lastMove = Date.now();
+
+    if (!moved) {
+      moved = true;
+      stage = 1;
+      setText("You can move.");
+    }
+  });
+
+  // Track clicks
+  document.addEventListener("click", () => {
+    clicks++;
+  });
+
+  // Scene progression loop
+  setInterval(() => {
+    const timeSpent = (Date.now() - startTime) / 1000;
+    const idle = (Date.now() - lastMove) / 1000;
+
+    // Scene 2
+    if (stage === 1 && timeSpent > 4) {
+      stage = 2;
+      setText("We’re noticing how you move.");
+    }
+
+    // Scene 3
+    if (stage === 2 && timeSpent > 7) {
+      stage = 3;
+      if (clicks > 3) {
+        setText("You’re clicking without being asked.");
+      } else {
+        setText("You’re careful.");
+      }
+    }
+
+    // Scene 4 – Idle
+    if (stage === 3 && idle > 3) {
+      stage = 4;
+      setText("You stopped.");
+      setTimeout(() => {
+        setText("We didn’t.");
+      }, 1500);
+    }
+
+    // Scene 5
+    if (stage === 4 && idle < 1) {
+      stage = 5;
+      setText("You didn’t say no.");
+    }
+
+    // Scene 6
+    if (stage === 5 && timeSpent > 15) {
+      stage = 6;
+      setText("Most websites don’t ask either.");
+    }
+
+    // Scene 7
+    if (stage === 6 && timeSpent > 19) {
+      stage = 7;
+      setText(
+        "We assumed permission.<br>We continued.<br>That’s considered normal."
+      );
+    }
+
+    // Scene 8 – Question
+    if (stage === 7 && timeSpent > 24) {
+      stage = 8;
+      showConsentQuestion();
+    }
+  }, 500);
+
+  function showConsentQuestion() {
+    container.innerHTML = `
+      <div id="text">
+        <div style="font-size:1.6rem;">Did you give consent?</div>
+        <div class="buttons">
+          <button onclick="answer('yes')">YES</button>
+          <button onclick="answer('no')">NO</button>
+          <button onclick="answer('idk')">I DON’T KNOW</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.answer = function(choice) {
+    if (choice === "yes") {
+      setFinal("You agreed without being informed.<br><br>That isn’t consent.");
+    }
+    if (choice === "no") {
+      setFinal("You didn’t agree.<br>We still continued.");
+    }
+    if (choice === "idk") {
+      setFinal("That’s the most common answer.");
+    }
+  };
+
+  function setFinal(opening) {
+    container.innerHTML = `<div id="text">${opening}</div>`;
+
+    setTimeout(() => {
+      setText(
+        "Consent must be informed.<br>Consent must be specific.<br>Consent must be reversible.<br>Consent must be freely given."
+      );
+    }, 2000);
+
+    setTimeout(() => {
+      setText("None of that happened here.");
+    }, 6000);
+
+    setTimeout(() => {
+      setText(
+        "We tracked your behaviour in real time.<br>Nothing was stored.<br>Nothing was shared.<br><br>Most platforms don’t do this part."
+      );
+    }, 9000);
+
+    setTimeout(() => {
+      setText(
+        "Digital consent is not a checkbox.<br>It’s a choice.<div class='small'>This experience ends here.</div>"
+      );
+    }, 13000);
+  }
+</script>
+
+</body>
+</html>
